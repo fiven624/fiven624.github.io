@@ -2186,7 +2186,7 @@
     if(!/^https:\/\//.test(link))return '';
     var m=link.match(/\/d\/([\w-]+)/)||link.match(/[?&]id=([\w-]+)/);
     var src=m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000':link;
-    return '<button type="button" class="dish-photo-btn" data-photo-src="'+esc(src)+
+    return '<button type="button" class="dish-photo-btn" data-photo-id="'+esc(m?m[1]:'')+'" data-photo-src="'+esc(src)+
       '" data-photo-link="'+esc(link)+'" aria-label="看晚餐照片">📷</button>'+
       '<span class="dish-photo-slot"></span>';}
   function dishCardHtml(r){
@@ -2222,9 +2222,11 @@
     if(!b)return;
     var slot=b.nextElementSibling;
     if(slot&&!slot.innerHTML){
-      slot.innerHTML='<a href="'+b.getAttribute('data-photo-link')+
-      '" target="_blank" rel="noopener"><img class="dish-photo" src="'+
-      b.getAttribute('data-photo-src')+'" alt="晚餐照片"></a>';}
+      slot.textContent='照片載入中…';
+      run('getPhotoData',[state.familyToken||state.caregiverToken,
+        b.getAttribute('data-photo-id')],function(res){
+        slot.innerHTML='<img src="'+res.dataUrl+'" alt="晚餐照片" style="max-width:100%;border-radius:14px">';},
+        function(e){slot.textContent='照片載入失敗';});}
     b.remove();});
   function bindDishCards(root){
     root.querySelectorAll('[data-dish-open]').forEach(function(b){
