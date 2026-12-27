@@ -1530,6 +1530,9 @@
             $('ov-day-detail').innerHTML='<div class="today-chip"><span style="flex:1">'+
             esc(b.getAttribute('data-ov-day'))+'　'+esc(b.getAttribute('data-ov-val'))+
             '</span></div>';});});
+        var hideCount=['血壓','體溫'].indexOf(state.ovCat)>=0;
+        $('chart-count').style.display=hideCount?'none':'';
+        $('chart-count-title').style.display=hideCount?'none':'';
         $('chart-count-title').textContent=state.ovCat+'・每天次數';
         drawChart($('chart-count'),cntRows,['count'],
           [CAT_COLOR[state.ovCat]||'#F7A8BC']);
