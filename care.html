@@ -1299,7 +1299,7 @@
   }
 
   function ocrPhoto(dataUrl,key){
-    if(!window.Tesseract)return;
+    if(!window.Tesseract){showMsg('判讀工具載入中，請稍等再選一次照片','err');return;}
     showMsg('判讀中，請稍等…','ok');
     var img=new Image();
     img.onload=function(){
@@ -1311,7 +1311,7 @@
         x.drawImage(img,-img.width/2,-img.height/2);
         variants.push(c.toDataURL('image/jpeg',0.85));});
       Promise.all(variants.map(function(v){
-        return Tesseract.recognize(v,'eng').then(function(r){return r.data.text||'';}).catch(function(){return '';});
+        return Tesseract.recognize(v,'eng',{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5',langPath:'https://tessdata.projectnaptha.com/4.0.0'}).then(function(r){return r.data.text||'';}).catch(function(){return '';});
       })).then(function(texts){
       var t=texts.join(' ');
       if(key==='temp'){
