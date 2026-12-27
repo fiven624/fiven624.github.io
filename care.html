@@ -2155,7 +2155,8 @@
   $('dish-load').addEventListener('click',loadDishes);
   $('nutri-prev').addEventListener('click',function(){shiftNutriMonth(-1);});
   $('nutri-next').addEventListener('click',function(){shiftNutriMonth(1);});
-  function dishNamesOf(r){
+  function dishNamesOf(r){var _t=String(r.dishConfirmed||r.dishEstimate||'');
+    if(_t.indexOf('飯、菜、魚/肉')===0)return [];
     var text=r.dishConfirmed||(r.dishEstimate==='待分析'?'':r.dishEstimate)||'';
     return String(text).split(/[、,，;；]/).map(function(x){return x.trim();})
       .filter(Boolean);
