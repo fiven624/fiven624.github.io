@@ -838,7 +838,7 @@
     </div>
     <div class="card" id="chart-card-count"><div class="icon-title" id="chart-count-title">每天次數</div><canvas id="chart-count" width="800" height="300"></canvas></div>
     <div class="card" id="chart-card-bp"><div class="icon-title">血壓</div><canvas id="chart-bp" width="800" height="300"></canvas>
-      <p class="small">🩷高壓　🩵低壓　💚心跳</p></div>
+      <p class="small">🩷高壓　🩵低壓</p></div><div class="card" id="chart-card-pulse"><div class="icon-title">💚 心跳</div><canvas id="chart-pulse" width="800" height="300"></canvas></div>
     <div class="card" id="chart-card-temp"><div class="icon-title">體溫</div><canvas id="chart-temp" width="800" height="300"></canvas></div>
     <div class="card" id="chart-card-walk"><div class="icon-title">散步</div>
       <p class="big" id="walk-total"></p>
@@ -1506,7 +1506,7 @@
             temperature:series('體溫',['temperature']),
             walk:walkRows,walkTotals:walkTotals}};
         $('ov-range').textContent=res.startDate+' → '+res.endDate+'・'+res.records.length+' 筆';
-        drawChart($('chart-bp'),res.charts.bloodPressure,['systolic','diastolic','pulse'],['#F28BA8','#8ED8F8','#7ED6A5']);
+        drawChart($('chart-bp'),res.charts.bloodPressure,['systolic','diastolic'],['#F28BA8','#8ED8F8']);drawChart($('chart-pulse'),res.charts.bloodPressure,['pulse'],['#7ED6A5']);
         drawChart($('chart-temp'),res.charts.temperature,['temperature'],['#7ED492']);
         var wt=res.charts.walkTotals||{};
         $('walk-total').textContent=(personFilter==='奶奶'?'👵 奶奶 ':'👴 爺爺 ')+(wt[personFilter]||0)+' ⭕';
