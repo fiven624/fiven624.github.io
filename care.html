@@ -1460,9 +1460,13 @@
   var ovSeq=0;
   function loadOverview(){
     var seq=++ovSeq;
-    $('ov-range').textContent='載入中，請稍等…';
+    var key='ovCache:'+$('ov-start').value+':'+$('ov-end').value;
+    try{var c=localStorage.getItem(key);
+      if(c){state.ovData=JSON.parse(c);renderOverview();}
+      else $('ov-range').textContent='載入中，請稍等…';}catch(e){}
     run('getOverview',[state.familyToken,$('ov-start').value,$('ov-end').value],
-      function(res){if(seq!==ovSeq)return;state.ovData=res;renderOverview();},
+      function(res){if(seq!==ovSeq)return;state.ovData=res;renderOverview();
+        try{localStorage.setItem(key,JSON.stringify(res));}catch(e){}},
       function(e){if(seq!==ovSeq)return;showMsg(e.message,'err');});
   }
   document.querySelectorAll('[data-ov-person]').forEach(function(b){
