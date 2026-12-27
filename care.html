@@ -854,6 +854,7 @@
       <button type="button" class="feature-switch" id="backfill-btn">📥 補登 7–12 月舊紀錄</button>
       <button type="button" class="feature-switch" id="dedupe-btn">🧹 清除重複紀錄</button>
       <button type="button" class="feature-switch" id="dish-btn">🍲 補上晚餐菜色</button>
+      <button type="button" class="feature-switch" id="photo-upload-btn">📷 上傳 12 月晚餐照片</button>
       <button type="button" class="feature-switch on" data-feature-switch="dailyLife">💧 生活功能</button>
       <button type="button" class="feature-switch on" data-feature-switch="sprout">🌱 小樹苗・花語</button>
       <div id="threshold-box">
@@ -1990,6 +1991,13 @@
       showMsg(res.message,'ok');bootstrap();},
       function(e){btn.disabled=false;btn.textContent='🍲 補上晚餐菜色';
       showMsg('補菜色失敗：'+e.message,'err');});});
+  $('photo-upload-btn').addEventListener('click',function(){
+    var btn=this;btn.disabled=true;btn.textContent='上傳中，請稍等…';
+    run('uploadDecDinnerPhotos',[state.familyToken],function(res){
+      btn.disabled=false;btn.textContent='📷 上傳 12 月晚餐照片';
+      showMsg(res.message,'ok');},
+      function(e){btn.disabled=false;btn.textContent='📷 上傳 12 月晚餐照片';
+      showMsg('上傳失敗：'+e.message,'err');});});
   $('sprout-help').addEventListener('click',function(){
     $('sprout-modal').classList.remove('hidden');
     $('sprout-modal').style.display='flex';});
