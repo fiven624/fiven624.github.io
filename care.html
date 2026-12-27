@@ -1573,6 +1573,8 @@
             state.ovCat=b.getAttribute('data-ov-cat');renderOverview();});});
         $('chart-card-bp').classList.toggle('hidden',
           state.ovCat!=='血壓');
+        $('chart-card-pulse').classList.toggle('hidden',
+          state.ovCat!=='血壓');
         $('chart-card-temp').classList.toggle('hidden',
           state.ovCat!=='體溫');
         $('chart-card-walk').classList.toggle('hidden',
