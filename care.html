@@ -1044,7 +1044,7 @@
       applyRoleUi();applyFeatures();
       renderReminders();renderSchedules();renderToday();renderDinnerToday();renderWeek();
     },function(e){
-      if(state.familyToken&&!state.caregiverToken){
+      if(state.familyToken&&!state.caregiverToken&&/密碼|鑰匙|權限/.test(e.message||'')){
         state.familyToken='';try{localStorage.removeItem('familyToken');}catch(x){}
         $('family-login').classList.remove('hidden');}
       showMsg(e.message,'err');});
