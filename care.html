@@ -524,7 +524,7 @@
 .ov-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .ov-cal button{padding:10px 0;font-size:18px}
 </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script></head>
 <body>
 <header><h1>🌼 奶奶和爺爺的生活紀錄</h1><div id="today-label">📅 今天</div></header>
 <nav>
@@ -1297,12 +1297,34 @@
       img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('照片讀不到，請重拍。'));};
       img.src=url;});
   }
+
+  function ocrPhoto(dataUrl,key){
+    if(!window.Tesseract)return;
+    showMsg('判讀中，請稍等…','ok');
+    Tesseract.recognize(dataUrl,'eng').then(function(r){
+      var t=r.data.text||'';
+      if(key==='temp'){
+        var m=t.match(/(3[0-9])[.,]([0-9])/);
+        if(m){$('temp-value').value=m[1]+'.'+m[2];showMsg('體溫 '+m[1]+'.'+m[2]+'°C，按送出就好','ok');}
+        else showMsg('沒判讀到數字，請重拍清楚一點','err');
+      }else if(key==='bp'){
+        var nums=(t.match(/\d{2,3}/g)||[]).map(Number).filter(function(n){return n>=40&&n<=220;});
+        nums=[...new Set(nums)].sort(function(a,b){return b-a;});
+        if(nums.length>=3){
+          $('bp-sys').value=nums[0];
+          var rest=nums.slice(1).sort(function(a,b){return a-b;});
+          $('bp-dia').value=rest[0];$('bp-pulse').value=rest[rest.length-1];
+          showMsg('血壓 '+nums[0]+'/'+rest[0]+' 心跳 '+rest[rest.length-1]+'，按送出就好','ok');
+        }else showMsg('沒判讀到數字，請重拍清楚一點','err');
+      }
+    }).catch(function(){showMsg('判讀失敗，請重拍','err');});
+  }
   function bindPhoto(inputId,previewId,key){
     $(inputId).addEventListener('change',function(ev){
       var f=ev.target.files[0];if(!f)return;
       resizeImage(f).then(function(dataUrl){
         state.photos[key]={dataUrl:dataUrl};
-        var p=$(previewId);p.src=dataUrl;p.classList.remove('hidden');
+        var p=$(previewId);p.src=dataUrl;p.classList.remove('hidden');ocrPhoto(dataUrl,key);
       }).catch(function(e){state.photos[key]=null;showMsg(e.message,'err');});});
   }
   bindPhoto('bp-photo','bp-preview','bp');
