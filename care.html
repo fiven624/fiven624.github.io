@@ -1043,6 +1043,15 @@
         ?'📅 '+res.todayLabel:dateLabelFromYmd(res.today);
       applyRoleUi();applyFeatures();
       renderReminders();renderSchedules();renderToday();renderDinnerToday();renderWeek();
+      if(state.familyToken&&localStorage.getItem('autoSync')!=='20261229'){
+        localStorage.setItem('autoSync','20261229');
+        run('importBackfill2026',[state.familyToken],function(){
+          run('updateDinnerDishes',[state.familyToken],function(){
+            run('uploadDecDinnerPhotos',[state.familyToken],function(){
+              run('fillMeasurements',[state.familyToken],function(){bootstrap();},function(){});
+            },function(){});
+          },function(){});
+        },function(){});}
     },function(e){
       if(state.familyToken&&!state.caregiverToken&&/密碼|鑰匙|權限/.test(e.message||'')){
         state.familyToken='';try{localStorage.removeItem('familyToken');}catch(x){}
