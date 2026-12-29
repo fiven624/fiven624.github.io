@@ -2237,7 +2237,10 @@
       .filter(Boolean);
   }
   function dinnerOn(ymd){
-    return (state.dinners||[]).filter(function(r){return r.date===ymd;})[0]||null;}
+    var rows=(state.dinners||[]).filter(function(r){return r.date===ymd;});
+    rows.sort(function(a,b){
+      return ((b.photoLink?2:0)+(b.dishConfirmed?1:0))-((a.photoLink?2:0)+(a.dishConfirmed?1:0));});
+    return rows[0]||null;}
   function dishChipsHtml(r){
     var names=dishNamesOf(r);
     if(!names.length)return '<div class="dish-chip-row"><span class="dish-chip none">待分析</span></div>';
@@ -2438,5 +2441,5 @@
   init();
 })();
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261227-0905</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261229-2315</div></body>
 </html>
