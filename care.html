@@ -1170,7 +1170,12 @@
   }
   function renderDinnerToday(){
     var d=state.todayRecords.filter(function(r){return r.category==='晚餐';});
-    $('dinner-today').textContent=d.length?'🍲 今天已記錄':'';
+    var last=d[d.length-1];
+    var dish=last?(last.dishConfirmed||last.dishEstimate||''):'';
+    $('dinner-today').innerHTML=d.length?('🍲 今天已記錄'+
+      (dish&&dish!=='待分析'?'<div style="margin-top:8px">'+
+        dish.split('、').map(function(x){
+          return '<span class="dish-chip">'+esc(x)+'</span>';}).join('')+'</div>':'')):'';
     $('tab-dinner').style.background=d.length?'var(--pink)':'';}
   function renderWalkToday(){
     var walks=state.todayRecords.filter(function(r){
@@ -2459,5 +2464,5 @@
   init();
 })();
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2057</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2119</div></body>
 </html>
