@@ -2417,7 +2417,7 @@
         $('nutri-title').textContent='晚餐自動判別中，請稍等…';
         run('analyzePendingDinners',[state.familyToken],function(r2){
           if(r2&&r2.done)loadDishes();
-          else{$('nutri-title').textContent='自動判別未成功，請截圖給小蟲子';}
+          else{showMsg('自動判別未成功：'+((r2&&r2.error)||'未知原因'),'err');}
         },function(e){$('nutri-title').textContent='自動判別未成功：'+e.message;});
       }
       if(state.pendingDishEditId){
@@ -2457,5 +2457,5 @@
   init();
 })();
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2030</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2035</div></body>
 </html>
