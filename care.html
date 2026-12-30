@@ -978,11 +978,16 @@
         .withFailureHandler(function(e){fail(e||new Error('送出失敗'));});
       r[name].apply(r,args);return;
     }
-    fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({fn:name,args:args})})
-      .then(function(r){return r.json();})
-      .then(function(d){if(d.ok)ok(d.result);else fail(new Error(d.error||'送出失敗'));})
-      .catch(function(e){fail(new Error('連不上資料，請檢查網路再試。'));});
+    var tries=0;
+    (function attempt(){
+      fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({fn:name,args:args})})
+        .then(function(r){return r.json();})
+        .then(function(d){if(d.ok)ok(d.result);else fail(new Error(d.error||'送出失敗'));})
+        .catch(function(e){
+          if(++tries<3)setTimeout(attempt,2000);
+          else fail(new Error('連不上資料，請檢查網路再試。'));});
+    })();
   }
   function setBusy(b){document.querySelectorAll('button').forEach(function(x){x.disabled=b;});}
 
