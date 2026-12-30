@@ -525,6 +525,7 @@
   .dish-photo-btn{font-size:34px;padding:10px 18px;border-radius:18px}
 .ov-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .ov-cal button{padding:10px 0;font-size:18px}
+.msg{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script></head>
 <body>
@@ -735,7 +736,7 @@
     <div class="card">
       <div class="nutri-head"><div class="icon-title">營養</div>
       <button type="button" id="dish-load" aria-label="重新讀取"></button></div>
-      <div class="group-head">今日晚餐</div>
+      <div class="group-head" id="dish-today-label">今日晚餐</div>
       <div id="dish-today"></div>
       <div class="cal-head" style="margin-top:14px"><button type="button" id="nutri-prev" aria-label="上個月">◀</button>
       <div class="cal-title" id="nutri-title"></div>
@@ -972,7 +973,7 @@
     b.addEventListener('click',function(){
       b.classList.toggle('selected');
       if(!advanceListFromUi().length)b.classList.add('selected');});});  function showMsg(text,type){var m=$('msg');m.textContent=text;
-    m.className='msg '+(type==='err'?'err':'ok');m.scrollIntoView({behavior:'smooth'});}
+    m.className='msg '+(type==='err'?'err':'ok');}
   var API_URL='https://script.google.com/a/macros/apps.ntpc.edu.tw/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
   function run(name,args,ok,fail){
     if(window.google&&google.script&&google.script.run){
@@ -2362,9 +2363,10 @@
     var today=state.today||taipeiTodayYmd();
     if(!state.nutriDate)state.nutriDate=today;
     if(!state.nutriMonth)state.nutriMonth=state.nutriDate.slice(0,7);
-    var todayRec=dinnerOn(today);
-    $('dish-today').innerHTML=todayRec?dishCardHtml(todayRec)
-      :'<div class="dish-empty">今日尚無晚餐</div>';
+    var selRec=dinnerOn(state.nutriDate);
+    $('dish-today-label').textContent=(state.nutriDate===today?'今日晚餐':'📅 '+state.nutriDate+' 晚餐');
+    $('dish-today').innerHTML=selRec?dishCardHtml(selRec)
+      :'<div class="dish-empty">這天尚無晚餐</div>';
     var y=+state.nutriMonth.slice(0,4),m=+state.nutriMonth.slice(5,7);
     $('nutri-title').textContent=y+'年'+m+'月（晚餐紀錄共 '+(state.dinners||[]).length+' 筆）';
     var first=new Date(Date.UTC(y,m-1,1,12));
@@ -2391,7 +2393,7 @@
       var focus=state.dishFocusId?(state.dinners||[]).filter(function(r){
         return r.recordId===state.dishFocusId&&r.date===state.nutriDate;})[0]:null;
       var rec=focus||dinnerOn(state.nutriDate);
-      $('dish-day').innerHTML='<div class="group-head">📅 '+esc(state.nutriDate)+' 晚餐</div>'+
+      $('dish-day').innerHTML='';if(false)$('dish-day').innerHTML='<div class="group-head">📅 '+esc(state.nutriDate)+' 晚餐</div>'+
         (rec?dishCardHtml(rec):'<div class="dish-empty">這天尚無晚餐</div>');
     }
     var pending=state.dishPending||[];
@@ -2457,5 +2459,5 @@
   init();
 })();
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2035</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2057</div></body>
 </html>
