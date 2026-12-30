@@ -1170,7 +1170,7 @@
   }
   function renderDinnerToday(){
     var d=state.todayRecords.filter(function(r){return r.category==='晚餐';});
-    var last=d[d.length-1];
+    var last=d.filter(function(r){var x=r.dishConfirmed||r.dishEstimate||'';return x&&x!=='待分析';})[0]||d[d.length-1];
     var dish=last?(last.dishConfirmed||last.dishEstimate||''):'';
     $('dinner-today').innerHTML=d.length?('🍲 今天已記錄'+
       (dish&&dish!=='待分析'?'<div style="margin-top:8px">'+
@@ -2464,5 +2464,5 @@
   init();
 })();
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2129</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2134</div></body>
 </html>
