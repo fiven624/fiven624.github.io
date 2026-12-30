@@ -1357,7 +1357,7 @@
       var f=ev.target.files[0];if(!f)return;
       resizeImage(f).then(function(dataUrl){
         state.photos[key]={dataUrl:dataUrl};
-        var p=$(previewId);p.src=dataUrl;p.classList.remove('hidden');ocrPhoto(dataUrl,key);
+        var p=$(previewId);p.src=dataUrl;p.classList.remove('hidden');
       }).catch(function(e){state.photos[key]=null;showMsg(e.message,'err');});});
   }
   bindPhoto('bp-photo','bp-preview','bp');
@@ -2464,5 +2464,5 @@
   init();
 })();
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2122</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2129</div></body>
 </html>
