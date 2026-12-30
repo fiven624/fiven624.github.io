@@ -2411,6 +2411,15 @@
       state.dishPending=res.pending||[];
       state.dinners=res.dinners||state.dishPending;
       renderNutrition();
+      if(!state.analyzeTried&&(state.dishPending||[]).some(function(r){
+          return !r.dishConfirmed&&(!r.dishEstimate||r.dishEstimate==='待分析');})){
+        state.analyzeTried=true;
+        $('nutri-title').textContent='晚餐自動判別中，請稍等…';
+        run('analyzePendingDinners',[state.familyToken],function(r2){
+          if(r2&&r2.done)loadDishes();
+          else{$('nutri-title').textContent='自動判別未成功，請截圖給小蟲子';}
+        },function(e){$('nutri-title').textContent='自動判別未成功：'+e.message;});
+      }
       if(state.pendingDishEditId){
         var focusId=state.pendingDishEditId;state.pendingDishEditId='';
         var rec=(state.dinners||[]).filter(function(r){
