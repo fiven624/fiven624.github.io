@@ -2488,6 +2488,8 @@
     $('hospital-panel').classList.toggle('hidden',!(h&&state.person===h.person));
     var bg=$('hospital-btn-grandpa'),bm=$('hospital-btn-grandma');
     if(bg)bg.textContent=(h&&h.person==='爺爺')?'🏥 爺爺住院模式：開啟中，點此結束':'🏥 爺爺住院模式：未開啟，點此開啟';
+    if(bg)bg.style.background=(h&&h.person==='爺爺')?'#BDEBD6':'';
+    if(bm)bm.style.background=(h&&h.person==='奶奶')?'#BDEBD6':'';
     if(bm)bm.textContent=(h&&h.person==='奶奶')?'🏥 奶奶住院模式：開啟中，點此結束':'🏥 奶奶住院模式：未開啟，點此開啟';
     if(!h)return;
     var rows=state.todayRecords.filter(function(r){return r.category==='住院';});
@@ -2523,5 +2525,5 @@
     }
   });
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1706</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1710</div></body>
 </html>
