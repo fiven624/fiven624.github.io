@@ -674,6 +674,10 @@
         <label>💧 喝水 cc<input id="h-water" type="number" inputmode="numeric"></label>
         <label>🚽 尿量 cc<input id="h-urine" type="number" inputmode="numeric"></label>
         <label>💩 便便<select id="h-bowel"><option value="">—</option><option>有</option><option>沒有</option><option>軟</option><option>拉肚子</option></select></label>
+        <label>💉 退燒藥/抗生素<input id="h-med" placeholder="藥名或打針"></label>
+        <label>🫧 點滴 cc<input id="h-iv" type="number" inputmode="numeric"></label>
+        <label>🫁 血氧 %<input id="h-spo2" type="number" inputmode="numeric"></label>
+        <label>🧠 意識<select id="h-conscious"><option value="">—</option><option>清醒</option><option>嗜睡叫得醒</option><option>叫不太醒</option></select></label>
         <label>🍚 三餐剩多少<select id="h-meal"><option value="">—</option><option>吃完</option><option>剩一點</option><option>剩一半</option><option>幾乎沒吃</option></select></label>
       </div>
       <button id="hospital-submit" class="pink big-submit" style="width:100%;margin-top:12px">送出住院紀錄</button>
@@ -2507,12 +2511,16 @@
       if($('h-urine').value)parts.push('尿量'+$('h-urine').value+'cc');
       if($('h-bowel').value)parts.push('便便'+$('h-bowel').value);
       if($('h-meal').value)parts.push('三餐'+$('h-meal').value);
+      if($('h-med').value)parts.push('藥物'+$('h-med').value);
+      if($('h-iv').value)parts.push('點滴'+$('h-iv').value+'cc');
+      if($('h-spo2').value)parts.push('血氧'+$('h-spo2').value+'%');
+      if($('h-conscious').value)parts.push('意識'+$('h-conscious').value);
       if(!parts.length){showMsg('請先填一項','err');return;}
       payload.detail=parts.join('・');
-      submit(payload,function(){['h-temp','h-bp','h-water','h-urine'].forEach(function(id){$(id).value='';});
-        $('h-bowel').value='';$('h-meal').value='';});
+      submit(payload,function(){['h-temp','h-bp','h-water','h-urine','h-med','h-iv','h-spo2'].forEach(function(id){$(id).value='';});
+        $('h-bowel').value='';$('h-meal').value='';$('h-conscious').value='';});
     }
   });
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1616</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1623</div></body>
 </html>
