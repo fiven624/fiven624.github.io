@@ -674,6 +674,7 @@
         <label>💧 喝水 cc<input id="h-water" type="number" inputmode="numeric"></label>
         <label>🚽 尿量 cc<input id="h-urine" type="number" inputmode="numeric"></label>
         <label>💩 便便<select id="h-bowel"><option value="">—</option><option>有</option><option>沒有</option><option>軟</option><option>拉肚子</option></select></label>
+        <label>🍪 點心<input id="h-snack" placeholder="吃了什麼"></label>
         <label>💉 退燒藥/抗生素<input id="h-med" placeholder="藥名或打針"></label>
         <label>🫧 點滴 cc<input id="h-iv" type="number" inputmode="numeric"></label>
         <label>🫁 血氧 %<input id="h-spo2" type="number" inputmode="numeric"></label>
@@ -2515,16 +2516,17 @@
       if($('h-meal').value||$('h-meal-before').value||$('h-meal-after').value){
         var bw=+$('h-meal-before').value||0,aw=+$('h-meal-after').value||0;
         parts.push(($('h-meal').value||'用餐')+'前'+bw+'g後'+aw+'g吃下'+Math.max(0,bw-aw)+'g');}
+      if($('h-snack').value)parts.push('點心'+$('h-snack').value);
       if($('h-med').value)parts.push('藥物'+$('h-med').value);
       if($('h-iv').value)parts.push('點滴'+$('h-iv').value+'cc');
       if($('h-spo2').value)parts.push('血氧'+$('h-spo2').value+'%');
       if($('h-conscious').value)parts.push('意識'+$('h-conscious').value);
       if(!parts.length){showMsg('請先填一項','err');return;}
       payload.detail=parts.join('・');
-      submit(payload,function(){['h-temp','h-bp','h-water','h-urine','h-med','h-iv','h-spo2','h-meal-before','h-meal-after'].forEach(function(id){$(id).value='';});
+      submit(payload,function(){['h-temp','h-bp','h-water','h-urine','h-med','h-iv','h-spo2','h-meal-before','h-meal-after','h-snack'].forEach(function(id){$(id).value='';});
         $('h-bowel').value='';$('h-meal').value='';$('h-conscious').value='';});
     }
   });
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1640</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1642</div></body>
 </html>
