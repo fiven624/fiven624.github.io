@@ -665,6 +665,20 @@
       <div id="life-options"></div>
     </div>
 
+    <div class="card hidden" id="hospital-panel">
+      <div class="icon-title">🏥 住院紀錄</div>
+      <div id="hospital-today" class="small"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <label>🌡️ 體溫<input id="h-temp" type="number" step="0.1" inputmode="decimal"></label>
+        <label>❤️ 血壓 高/低<input id="h-bp" placeholder="120/70"></label>
+        <label>💧 喝水 cc<input id="h-water" type="number" inputmode="numeric"></label>
+        <label>🚽 尿量 cc<input id="h-urine" type="number" inputmode="numeric"></label>
+        <label>💩 便便<select id="h-bowel"><option value="">—</option><option>有</option><option>沒有</option><option>軟</option><option>拉肚子</option></select></label>
+        <label>🍚 三餐剩多少<select id="h-meal"><option value="">—</option><option>吃完</option><option>剩一點</option><option>剩一半</option><option>幾乎沒吃</option></select></label>
+      </div>
+      <button id="hospital-submit" class="pink big-submit" style="width:100%;margin-top:12px">送出住院紀錄</button>
+    </div>
+
     <div class="card"><div class="icon-title" style="font-size:40px">📅</div><div id="today-list">載入中…</div></div>
     <div class="card" id="week-card"><div class="icon-title" style="font-size:40px">🌱🌸</div>
       <div class="week-grid" id="week-grid"></div>
@@ -858,6 +872,7 @@
       <button type="button" class="feature-switch" data-icon-set="2">版本 2</button></div>
       <button type="button" class="feature-switch" id="backfill-btn">📥 補登 7–12 月舊紀錄</button>
       <button type="button" class="feature-switch" id="dedupe-btn">🧹 清除重複紀錄</button>
+      <button type="button" class="feature-switch" id="hospital-btn">🏥 住院模式</button>
       <button type="button" class="feature-switch" id="dish-btn">🍲 補上晚餐菜色</button>
       <button type="button" class="feature-switch" id="photo-upload-btn">📷 上傳 12 月晚餐照片</button>
       <button type="button" class="feature-switch on" data-feature-switch="dailyLife">💧 生活功能</button>
@@ -1044,7 +1059,7 @@
         applyFeatures();renderReminders();renderSchedules();renderToday();renderWeek();}}catch(x){}
     run('getBootstrap',[state.caregiverToken||state.familyToken],function(res){
       try{localStorage.setItem('bootstrapCache',JSON.stringify(res));}catch(x){}
-      state.schedules=res.schedules;state.todayRecords=res.todayRecords;
+      state.schedules=res.schedules;state.todayRecords=res.todayRecords;state.hospital=res.hospital||null;renderHospital();
       state.role=res.role||'';state.today=res.today||'';state.features=res.features||{};
       state.reminders=res.reminders||[];state.week=res.week||{};state.postcards=res.postcards||[];
       $('today-label').textContent=res.todayLabel
@@ -2463,6 +2478,41 @@
   }
   init();
 })();
+
+  function renderHospital(){
+    var h=state.hospital;
+    $('hospital-panel').classList.toggle('hidden',!h);
+    var btn=$('hospital-btn');
+    if(btn)btn.textContent=h?('🏥 住院模式：'+h.person+'（'+h.start+' 起）點此結束'):'🏥 住院模式：未開啟，點此開啟';
+    if(!h)return;
+    var rows=state.todayRecords.filter(function(r){return r.category==='住院';});
+    var water=0,urine=0,maxT=0;
+    rows.forEach(function(r){var m=String(r.note||'').match(/喝水(\d+)cc/);if(m)water+=+m[1];
+      var u=String(r.note||'').match(/尿量(\d+)cc/);if(u)urine+=+u[1];
+      if(r.temperature&&+r.temperature>maxT)maxT=+r.temperature;});
+    $('hospital-today').innerHTML='今天：最高溫 '+(maxT?maxT+'°C':'—')+'・喝水 '+water+'cc・尿量 '+urine+'cc'+
+      rows.map(function(r){return '<div>'+esc((r.timestamp||'').slice(11,16))+' '+esc(r.note||'')+
+        (r.temperature?' 🌡️'+esc(r.temperature):'')+(r.systolic?' ❤️'+esc(r.systolic)+'/'+esc(r.diastolic):'')+'</div>';}).join('');
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.id==='hospital-btn'){
+      if(state.hospital){run('setHospitalMode',[state.familyToken,null],function(){bootstrap();},function(x){showMsg(x.message,'err');});}
+      else{run('setHospitalMode',[state.familyToken,{person:'爺爺'}],function(){bootstrap();},function(x){showMsg(x.message,'err');});}
+    }
+    if(e.target.id==='hospital-submit'){
+      var parts=[],payload={person:(state.hospital||{}).person||'爺爺',category:'住院'};
+      var t=$('h-temp').value;if(t){payload.temperature=t;parts.push('體溫'+t);}
+      var bp=$('h-bp').value.match(/(\d+)\D+(\d+)/);if(bp){payload.systolic=bp[1];payload.diastolic=bp[2];parts.push('血壓'+bp[1]+'/'+bp[2]);}
+      if($('h-water').value)parts.push('喝水'+$('h-water').value+'cc');
+      if($('h-urine').value)parts.push('尿量'+$('h-urine').value+'cc');
+      if($('h-bowel').value)parts.push('便便'+$('h-bowel').value);
+      if($('h-meal').value)parts.push('三餐'+$('h-meal').value);
+      if(!parts.length){showMsg('請先填一項','err');return;}
+      payload.detail=parts.join('・');
+      submit(payload,function(){['h-temp','h-bp','h-water','h-urine'].forEach(function(id){$(id).value='';});
+        $('h-bowel').value='';$('h-meal').value='';});
+    }
+  });
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20261230-2134</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1616</div></body>
 </html>
