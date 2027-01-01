@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-0137</footer>
+<footer>版本 20270102-0141</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -48,7 +48,7 @@ var CATS=[
 ];
 var cur=null;
 var db=document.createElement('button');db.className='cat';db.textContent='📊 數據';
-db.style.background='#4A3428';db.style.color='#FCE8A6';
+db.style.background='#F7A8BC';db.style.color='#4A3428';db.dataset.keep='1';
 db.onclick=showCharts;
 function showCharts(){
  var box=$('charts');box.style.display='block';box.innerHTML='載入數據…';
@@ -133,7 +133,7 @@ function loadDay(day,label){
   }
   var keys={'體溫':/體溫/,'血壓心跳':/血壓/,'喝水':/喝水/,'尿量':/尿量/,'便便':/便便/,'用餐':/早餐|午餐|晚餐/,'點心':/點心/};
   document.querySelectorAll('.cat').forEach(function(b){
-   var name=b.textContent.slice(3).trim();
+   if(b.dataset.keep){b.style.background='#F7A8BC';return;}var name=b.textContent.slice(3).trim();
    var has=rows.some(function(x){return keys[name]&&keys[name].test(x.detail)});
    b.style.background=has?'#BDEBD6':'#fff';
   });
