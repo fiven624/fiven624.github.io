@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-0141</footer>
+<footer>版本 20270102-0752</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -123,7 +123,22 @@ function loadDay(day,label){
   var lastBp=null;rows.forEach(function(x){var m=x.detail.match(/血壓(\d+)\/(\d+)/);if(m)lastBp=m;});
   if(lastBp&&(+lastBp[1]>=160||+lastBp[2]>=100))alerts.push('⚠️ 血壓過高，請通知護士');
   var al=$('alert');if(alerts.length){al.style.display='block';al.textContent=alerts.join(' ');}else al.style.display='none';
-  window._summary='🌙 爺爺住院每日摘要\n最高體溫 '+(Math.max.apply(null,temps.concat([0]))||'—')+'\n喝水共 '+water+'cc・尿量共 '+urine+'cc\n'+rows.map(function(x){return x.time+' '+x.detail}).join('\n');
+  var maxt=Math.max.apply(null,temps.concat([0]));
+  var concl=[];
+  if(maxt>=38)concl.push('發燒最高'+maxt.toFixed(1));
+  else if(maxt)concl.push('體溫最高'+maxt.toFixed(1));
+  if(lastBp)concl.push('血壓'+lastBp[1]+'/'+lastBp[2]);
+  concl.push('喝水'+water+'cc・尿量'+urine+'cc');
+  if(water&&urine<water*0.5)concl.push('尿量偏少要留意');
+  var conclText='🌙 結論：'+concl.join('，')+'。';
+  window._summary=conclText;
+  var listEl=$('todayList');
+  var oldCard=listEl.querySelector('.conclcard');if(oldCard)oldCard.remove();
+  var card=document.createElement('div');card.className='conclcard';
+  card.style.cssText='background:#FFF6E5;border:3px solid #F7A8BC;border-radius:16px;padding:12px;margin:8px 0;font-size:19px;line-height:1.6';
+  card.textContent=conclText;
+  var headEl=listEl.querySelector('h3');
+  if(headEl)headEl.after(card);
   var head=$('todayList').querySelector('h3');
   if(head&&!head.querySelector('.sumicon')){
     var ic=document.createElement('button');ic.className='sumicon';ic.textContent='🌙';
