@@ -2504,8 +2504,11 @@
   document.addEventListener('click',function(e){
     if(e.target.id==='hospital-btn-grandpa'||e.target.id==='hospital-btn-grandma'){
       var hp=e.target.id==='hospital-btn-grandpa'?'爺爺':'奶奶';
-      if(state.hospital){run('setHospitalMode',[state.familyToken,null],function(){bootstrap();},function(x){showMsg(x.message,'err');});}
-      else{run('setHospitalMode',[state.familyToken,{person:hp}],function(){bootstrap();},function(){state.hospital={person:hp,start:state.today};try{localStorage.setItem('hospitalLocal',JSON.stringify(state.hospital));}catch(e){}state.person=hp;renderHospital();showMsg('住院模式已開啟，請回首頁點'+hp,'ok');});}
+      if(state.hospital&&state.hospital.person===hp){state.hospital=null;try{localStorage.removeItem('hospitalLocal');}catch(e){}renderHospital();showMsg(hp+'住院模式已結束','ok');
+        run('setHospitalMode',[state.familyToken,null],function(){},function(){});}
+      else{state.hospital={person:hp,start:state.today};try{localStorage.setItem('hospitalLocal',JSON.stringify(state.hospital));}catch(e){}
+        state.person=hp;renderHospital();showMsg(hp+'住院模式已開啟，請回首頁點'+hp,'ok');
+        run('setHospitalMode',[state.familyToken,{person:hp}],function(){},function(){});}
     }
     if(e.target.id==='hospital-submit'){
       var parts=[],payload={person:(state.hospital||{}).person||'爺爺',category:'住院'};
@@ -2525,5 +2528,5 @@
     }
   });
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1710</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1716</div></body>
 </html>
