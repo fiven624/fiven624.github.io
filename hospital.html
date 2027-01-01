@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270101-2217</footer>
+<footer>版本 20270101-2220</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -51,8 +51,9 @@ CATS.forEach(function(c){
  var b=document.createElement('button');b.className='cat';b.textContent=c.icon+' '+c.name;
  b.onclick=function(){
   cur=c;$('mtitle').textContent=c.icon+' '+c.name;$('mtime').value='';$('mphoto').value='';
-  $('mfields').innerHTML=c.fields.map(function(f){return '<label>'+f[1]+'<input id="f_'+f[0]+'" inputmode="'+f[2]+'" placeholder="'+f[3]+'"></label>'}).join('');
+  $('mfields').innerHTML=((c.name==='喝水'||c.name==='尿量')?'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0">'+[40,80,160,500].map(function(n){return '<button type="button" class="quick" data-n="'+n+'" style="padding:12px 2px;border:3px solid #4A3428;border-radius:14px;background:#D6EEFA;font-size:19px;font-weight:700">'+n+'cc</button>'}).join('')+'</div>':'')+c.fields.map(function(f){return '<label>'+f[1]+'<input id="f_'+f[0]+'" inputmode="'+f[2]+'" placeholder="'+f[3]+'"></label>'}).join('');
   $('modal').style.display='flex';
+  document.querySelectorAll('.quick').forEach(function(q){q.onclick=function(){var inp=document.querySelector('#mfields input');if(inp)inp.value=q.dataset.n;};});
  };
  $('cats').appendChild(b);
 });
@@ -79,7 +80,13 @@ function loadDay(day,label){
  .then(function(r){return r.json()}).then(function(j){
   var rows=j.result||[],water=0,urine=0;
   rows.forEach(function(x){var m=x.detail.match(/喝水(\d+)cc/);if(m)water+=+m[1];var u=x.detail.match(/尿量(\d+)cc/);if(u)urine+=+u[1];});
-  $('todayList').innerHTML='<b>📋 '+label+'紀錄（喝水共'+water+'cc・尿量共'+urine+'cc）</b><br>'+(rows.length?rows.map(function(x){return x.time+' '+x.detail}).join('<br>'):'還沒有紀錄');
+  $('todayList').innerHTML='<b>📋 '+label+'紀錄（喝水共'+water+'cc・尿量共'+urine+'cc）</b><br>'+(rows.length?rows.map(function(x){var hot=/體溫(38|39|40)/.test(x.detail);return '<span style="'+(hot?'color:#d32f2f;font-weight:800':'')+'">'+x.time+' '+x.detail+'</span>'}).join('<br>'):'還沒有紀錄');
+ var keys={'體溫':/體溫/,'血壓心跳':/血壓/,'喝水':/喝水/,'尿量':/尿量/,'便便':/便便/,'用餐':/早餐|午餐|晚餐/,'點心':/點心/};
+  document.querySelectorAll('.cat').forEach(function(b){
+   var name=b.textContent.slice(3).trim();
+   var has=rows.some(function(x){return keys[name]&&keys[name].test(x.detail)});
+   b.style.background=has?'#BDEBD6':'#fff';
+  });
  }).catch(function(){$('todayList').textContent='紀錄載入失敗'});
 }
 var start=new Date(2027,0,1),today=new Date();
