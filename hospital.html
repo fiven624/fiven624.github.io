@@ -7,8 +7,7 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 #msg{text-align:center;font-size:20px;margin:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 </style></head><body>
 <div class="card"><h1>🏥 爺爺住院紀錄</h1>
-<label>家人密碼<input id="pw" type="password"></label>
-<label>🌡️ 體溫<input id="temp" inputmode="decimal" placeholder="38.4"></label>
+<input id="pw" type="hidden"><label>🌡️ 體溫<input id="temp" inputmode="decimal" placeholder="38.4"></label>
 <label>❤️ 血壓 高/低<input id="bp" placeholder="120/70"></label>
 <div class="row"><label>💧 喝水 cc<input id="water" inputmode="numeric"></label>
 <label>🚽 尿量 cc<input id="urine" inputmode="numeric"></label></div>
@@ -30,7 +29,7 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 19:30 尿量約40cc（塑膠杯1/4）<br>
 20:06 體溫38.2
 </div><div id="msg"></div>
-<p style="text-align:center">版本 20270101-2028</p></div>
+<p style="text-align:center">版本 20270101-2036</p></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
 function $(i){return document.getElementById(i)}
@@ -46,9 +45,9 @@ $('send').onclick=function(){
  if($('snack').value)parts.push('點心'+$('snack').value);
  if(!parts.length){$('msg').textContent='請先填一項';return;}
  payload.detail=parts.join('・');
- localStorage.setItem('familyToken',$('pw').value);
+ 
  $('msg').textContent='送出中…';
- fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:[$('pw').value,payload]})})
+ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',payload]})})
  .then(function(r){return r.json()}).then(function(j){
    $('msg').textContent=j.ok?('✅ 已記錄 '+new Date().toLocaleTimeString()+' '+payload.detail):('❌ '+(j.error||'失敗'));
    if(j.ok)['temp','bp','water','urine','bw','aw','snack'].forEach(function(i){$(i).value=''});
@@ -67,12 +66,12 @@ $('backfill').onclick=function(){
   {at:'2027-01-01T19:30:00+08:00',detail:'尿量40cc'},
   {at:'2027-01-01T20:06:00+08:00',temperature:38.2,detail:'體溫38.2'}
  ];
- localStorage.setItem('familyToken',$('pw').value);
+ 
  $('msg').textContent='補登中…';
  var chain=Promise.resolve(),ok=0;
  rows.forEach(function(r){chain=chain.then(function(){
    var payload={person:'爺爺',category:'住院',at:r.at,detail:r.detail,systolic:r.systolic,diastolic:r.diastolic,pulse:r.pulse,temperature:r.temperature};
-   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:[$('pw').value,payload]})})
+   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',payload]})})
    .then(function(x){return x.json()}).then(function(j){if(j.ok)ok++;});
  });});
  chain.then(function(){$('msg').textContent='✅ 補登完成 '+ok+'/'+rows.length+' 筆';})
