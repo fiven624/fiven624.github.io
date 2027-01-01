@@ -1390,7 +1390,7 @@
         x.classList.toggle('selected',x===b);
         x.setAttribute('aria-pressed',x===b?'true':'false');});
       if(chipValue('walk-mode')!=='一起走')setChipValue('walk-mode',state.person);
-      renderSchedules();renderWalkToday();renderLifeCounts();renderToday();});});
+      renderSchedules();renderWalkToday();renderLifeCounts();renderToday();renderHospital();});});
   document.querySelectorAll('.tab-btn').forEach(function(b){
     b.addEventListener('click',function(){state.tab=b.getAttribute('data-tab');
       document.querySelectorAll('.tab-btn').forEach(function(x){
@@ -2484,7 +2484,7 @@
 
   function renderHospital(){
     var h=state.hospital;
-    $('hospital-panel').classList.toggle('hidden',!h);
+    $('hospital-panel').classList.toggle('hidden',!(h&&state.person===h.person));
     var btn=$('hospital-btn');
     if(btn)btn.textContent=h?('🏥 住院模式：'+h.person+'（'+h.start+' 起）點此結束'):'🏥 住院模式：未開啟，點此開啟';
     if(!h)return;
@@ -2520,5 +2520,5 @@
     }
   });
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1643</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1645</div></body>
 </html>
