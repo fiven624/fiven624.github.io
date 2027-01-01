@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>爺爺住院紀錄</title><style>
+body{font-family:-apple-system,sans-serif;background:#FFF6E5;color:#4A3428;margin:0;padding:16px}
+.card{background:#fff;border:3px solid #4A3428;border-radius:24px;padding:16px;margin:12px auto;max-width:640px}
+h1{text-align:center}label{display:block;font-size:20px;margin:12px 0}input,select{font-size:22px;width:100%;padding:10px;border-radius:12px;border:2px solid #ccc;box-sizing:border-box}
+button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px solid #4A3428;background:#F7A8BC}
+#msg{text-align:center;font-size:20px;margin:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style></head><body>
+<div class="card"><h1>🏥 爺爺住院紀錄</h1>
+<label>家人密碼<input id="pw" type="password"></label>
+<label>🌡️ 體溫<input id="temp" inputmode="decimal" placeholder="38.4"></label>
+<label>❤️ 血壓 高/低<input id="bp" placeholder="120/70"></label>
+<div class="row"><label>💧 喝水 cc<input id="water" inputmode="numeric"></label>
+<label>🚽 尿量 cc<input id="urine" inputmode="numeric"></label></div>
+<label>💩 便便<select id="bowel"><option value="">—</option><option>有</option><option>沒有</option><option>軟</option><option>拉肚子</option></select></label>
+<label>🍚 餐別<select id="meal"><option value="">—</option><option>早餐</option><option>午餐</option><option>晚餐</option></select></label>
+<div class="row"><label>⚖️ 用餐前 g<input id="bw" inputmode="numeric"></label>
+<label>⚖️ 用餐後 g<input id="aw" inputmode="numeric"></label></div>
+<label>🍪 點心<input id="snack" placeholder="吃了什麼"></label>
+<button id="send">送出住院紀錄</button><div id="msg"></div>
+<p style="text-align:center">版本 20270101-1827</p></div>
+<script>
+var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
+function $(i){return document.getElementById(i)}
+$('pw').value=localStorage.getItem('familyToken')||'';
+$('send').onclick=function(){
+ var parts=[],payload={person:'爺爺',category:'住院'};
+ if($('temp').value){payload.temperature=$('temp').value;parts.push('體溫'+$('temp').value);}
+ var bp=$('bp').value.match(/(\d+)\D+(\d+)/);if(bp){payload.systolic=bp[1];payload.diastolic=bp[2];parts.push('血壓'+bp[1]+'/'+bp[2]);}
+ if($('water').value)parts.push('喝水'+$('water').value+'cc');
+ if($('urine').value)parts.push('尿量'+$('urine').value+'cc');
+ if($('bowel').value)parts.push('便便'+$('bowel').value);
+ if($('meal').value||$('bw').value||$('aw').value){var bw=+$('bw').value||0,aw=+$('aw').value||0;parts.push(($('meal').value||'用餐')+'前'+bw+'g後'+aw+'g吃下'+Math.max(0,bw-aw)+'g');}
+ if($('snack').value)parts.push('點心'+$('snack').value);
+ if(!parts.length){$('msg').textContent='請先填一項';return;}
+ payload.detail=parts.join('・');
+ localStorage.setItem('familyToken',$('pw').value);
+ $('msg').textContent='送出中…';
+ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:[$('pw').value,payload]})})
+ .then(function(r){return r.json()}).then(function(j){
+   $('msg').textContent=j.ok?('✅ 已記錄 '+new Date().toLocaleTimeString()+' '+payload.detail):('❌ '+(j.error||'失敗'));
+   if(j.ok)['temp','bp','water','urine','bw','aw','snack'].forEach(function(i){$(i).value=''});
+ }).catch(function(){$('msg').textContent='❌ 連不上資料，請再試一次';});
+};
+</script></body></html>
