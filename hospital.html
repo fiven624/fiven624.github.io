@@ -1,76 +1,100 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>爺爺住院紀錄</title><style>
-body{font-family:-apple-system,sans-serif;background:#FFF6E5;color:#4A3428;margin:0;padding:16px}
-.card{background:#fff;border:3px solid #4A3428;border-radius:24px;padding:16px;margin:12px auto;max-width:640px}
-h1{text-align:center}label{display:block;font-size:20px;margin:12px 0}input,select{font-size:22px;width:100%;padding:10px;border-radius:12px;border:2px solid #ccc;box-sizing:border-box}
-button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px solid #4A3428;background:#F7A8BC}
-#msg{text-align:center;font-size:20px;margin:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-</style></head><body>
-<div class="card"><h1>🏥 爺爺住院紀錄</h1>
-<input id="pw" type="hidden"><label>🌡️ 體溫（手打）<input id="temp" inputmode="decimal" placeholder="38.4"></label>
-<label>📷 血壓心跳照片<input id="bpPhoto" type="file" accept="image/*"></label><input id="bp" type="hidden">
-<div class="row"><label>💧 喝水 cc<input id="water" inputmode="numeric"></label>
-<label>🚽 尿量 cc<input id="urine" inputmode="numeric"></label></div>
-<label>💩 便便<select id="bowel"><option value="">—</option><option>有</option><option>沒有</option><option>軟</option><option>拉肚子</option></select></label>
-<label>🕐 時間（補登選時間，空白=現在）<input id="atTime" type="time"></label><label>🍚 餐別<select id="meal"><option value="">—</option><option>早餐</option><option>午餐</option><option>晚餐</option></select></label>
-<div class="row"><label>⚖️ 用餐前 g<input id="bw" inputmode="numeric"></label>
-<label>⚖️ 用餐後 g<input id="aw" inputmode="numeric"></label></div>
-<label>🍪 點心<input id="snack" placeholder="吃了什麼"></label>
-<button id="send">送出住院紀錄</button>
-<div id="dayBtns" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px"></div><div id="todayList" style="font-size:18px;line-height:1.7;margin-top:12px">載入今天紀錄…</div><div id="list" style="font-size:18px;line-height:1.7;margin-top:12px">✅ 今天補登完成</div><div id="msg"></div>
-<p style="text-align:center">版本 20270101-2216</p></div>
+*{box-sizing:border-box}body{margin:0;background:#FFF6E5;font-family:-apple-system,"PingFang TC",sans-serif;color:#4A3428}
+main{width:min(96vw,720px);margin:12px auto;background:#fff;border:4px solid #4A3428;border-radius:28px;padding:18px}
+h1{text-align:center;font-size:clamp(28px,7vw,40px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;cursor:pointer}
+.cat{padding:22px 6px;border:3px solid #4A3428;border-radius:20px;background:#fff;font-size:24px;font-weight:700}
+.cat:active{background:#BDEBD6}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;align-items:center;justify-content:center}
+.box{background:#fff;width:min(92vw,480px);border:4px solid #4A3428;border-radius:24px;padding:20px}
+.box h2{margin:0 0 12px;font-size:28px}
+input,select{width:100%;font-size:22px;padding:12px;border:2px solid #bbb;border-radius:14px;margin:6px 0}
+.send{width:100%;padding:16px;border:3px solid #4A3428;border-radius:18px;background:#F7A8BC;font-size:24px;font-weight:800;margin-top:10px}
+.close{width:100%;padding:12px;border:0;background:none;font-size:18px}
+#msg{font-size:19px;margin-top:12px;min-height:28px}
+#dayBtns{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.day{padding:10px 2px;border-radius:14px;border:3px solid #4A3428;background:#fff;font-size:15px;white-space:pre-line}
+#todayList{font-size:18px;line-height:1.7;margin-top:12px}
+footer{text-align:center;margin-top:14px}
+</style></head><body><main>
+<h1>🏥 爺爺住院紀錄</h1>
+<div class="grid" id="cats"></div>
+<div id="msg"></div>
+<div id="dayBtns"></div>
+<div id="todayList">載入紀錄…</div>
+<footer>版本 20270101-2217</footer>
+</main>
+<div id="modal"><div class="box">
+<h2 id="mtitle"></h2>
+<label>🕐 時間（空白=現在）<input id="mtime" type="time"></label>
+<label>📷 拍照／上傳照片<input id="mphoto" type="file" accept="image/*"></label>
+<div id="mfields"></div>
+<button class="send" id="msend">送出</button>
+<button class="close" id="mclose">取消</button>
+</div></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
 function $(i){return document.getElementById(i)}
-$('pw').value=localStorage.getItem('familyToken')||'';
-$('send').onclick=function(){
- var parts=[],payload={person:'爺爺',category:'住院'};
- if($('temp').value){payload.temperature=$('temp').value;parts.push('體溫'+$('temp').value);}
- var bp=$('bp').value.match(/(\d+)\D+(\d+)/);if(bp){payload.systolic=bp[1];payload.diastolic=bp[2];parts.push('血壓'+bp[1]+'/'+bp[2]);}
- if($('water').value)parts.push('喝水'+$('water').value+'cc');
- if($('urine').value)parts.push('尿量'+$('urine').value+'cc');
- if($('bowel').value)parts.push('便便'+$('bowel').value);
- if($('meal').value||$('bw').value||$('aw').value){var bw=+$('bw').value||0,aw=+$('aw').value||0;parts.push(($('meal').value||'用餐')+'前'+bw+'g後'+aw+'g吃下'+Math.max(0,bw-aw)+'g');}
- if($('snack').value)parts.push('點心'+$('snack').value);
- if(!parts.length&&!$('bpPhoto').files[0]&&!{files:[]}.files[0]){$('msg').textContent='請先填一項或選照片';return;}
- payload.detail=parts.join('・'); if($('atTime').value){var d=new Date();var t=$('atTime').value.split(':');d.setHours(+t[0],+t[1],0,0);payload.at=d.toISOString();}
- var pf=$('bpPhoto').files[0]||{files:[]}.files[0];
- if(pf){var rd=new FileReader();rd.onload=function(){payload.photo={dataUrl:rd.result};doSend(payload);};rd.readAsDataURL(pf);return;}
- doSend(payload);
- 
-};
-function doSend(payload){
+var CATS=[
+ {icon:'🌡️',name:'體溫',fields:[['temp','體溫','decimal','38.4']],make:function(v){return{temperature:+v.temp,detail:'體溫'+v.temp}}},
+ {icon:'❤️',name:'血壓心跳',fields:[['bp','血壓 高/低（可空白用照片）','text','116/66'],['pulse','心跳','numeric','71']],make:function(v){var p=(v.bp||'').split('/');return{systolic:+p[0]||undefined,diastolic:+p[1]||undefined,pulse:+v.pulse||undefined,detail:v.bp?('血壓'+v.bp+'・心跳'+v.pulse):'血壓心跳照片'}}},
+ {icon:'💧',name:'喝水',fields:[['water','喝水 cc','numeric','160'],['note','喝什麼（可空白）','text','木瓜牛奶']],make:function(v){return{detail:'喝水'+v.water+'cc'+(v.note?'・'+v.note:'')}}},
+ {icon:'🚽',name:'尿量',fields:[['urine','尿量 cc','numeric','50']],make:function(v){return{detail:'尿量'+v.urine+'cc'}}},
+ {icon:'💩',name:'便便',fields:[['stool','狀況','text','有／軟／拉肚子']],make:function(v){return{detail:'便便'+v.stool}}},
+ {icon:'🍚',name:'用餐',fields:[['meal','餐別','text','早餐／午餐／晚餐'],['bw','用餐前 g','numeric','500'],['aw','用餐後 g','numeric','350'],['note','吃了什麼','text','半碗粥']],make:function(v){var eat=(+v.bw&&+v.aw)?Math.max(0,v.bw-v.aw):'';return{detail:v.meal+(v.note?'・'+v.note:'')+(eat!==''?'・前'+v.bw+'g後'+v.aw+'g吃下'+eat+'g':'')}}},
+ {icon:'🍪',name:'點心',fields:[['snack','吃了什麼','text','半個素碗粿']],make:function(v){return{detail:'點心'+v.snack}}}
+];
+var cur=null;
+CATS.forEach(function(c){
+ var b=document.createElement('button');b.className='cat';b.textContent=c.icon+' '+c.name;
+ b.onclick=function(){
+  cur=c;$('mtitle').textContent=c.icon+' '+c.name;$('mtime').value='';$('mphoto').value='';
+  $('mfields').innerHTML=c.fields.map(function(f){return '<label>'+f[1]+'<input id="f_'+f[0]+'" inputmode="'+f[2]+'" placeholder="'+f[3]+'"></label>'}).join('');
+  $('modal').style.display='flex';
+ };
+ $('cats').appendChild(b);
+});
+$('mclose').onclick=function(){$('modal').style.display='none'};
+$('msend').onclick=function(){
+ var v={};cur.fields.forEach(function(f){v[f[0]]=$('f_'+f[0]).value.trim()});
+ var payload=Object.assign({person:'爺爺',category:'住院'},cur.make(v));
+ if($('mtime').value){var d=new Date(),t=$('mtime').value.split(':');d.setHours(+t[0],+t[1],0,0);payload.at=d.toISOString();}
  $('msg').textContent='送出中…';
- fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',payload]})})
- .then(function(r){return r.json()}).then(function(j){
-   $('msg').textContent=j.ok?('✅ 已記錄 '+new Date().toLocaleTimeString()+' '+payload.detail):('❌ '+(j.error||'失敗'));
-   if(j.ok)['temp','bp','water','urine','bw','aw','snack'].forEach(function(i){$(i).value=''});
- }).catch(function(){$('msg').textContent='❌ 連不上資料，請再試一次';});
+ function send(){
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',payload]})})
+  .then(function(r){return r.json()}).then(function(j){
+   $('msg').textContent=j.ok?('✅ 已記錄 '+payload.detail):('❌ '+(j.error||'失敗'));
+   if(j.ok){$('modal').style.display='none';document.querySelectorAll('.day').forEach(function(x){if(x.style.background)x.click()});}
+  }).catch(function(){$('msg').textContent='❌ 連不上資料，請再試一次'});
+ }
+ var pf=$('mphoto').files[0];
+ if(pf){var rd=new FileReader();rd.onload=function(){payload.photo={dataUrl:rd.result};send()};rd.readAsDataURL(pf);}
+ else send();
 };
-
-
 function loadDay(day,label){
  $('todayList').textContent='載入'+label+'紀錄…';
  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'getHospitalToday',args:[day]})})
  .then(function(r){return r.json()}).then(function(j){
-  var rows=j.result||[];var water=0,urine=0;
+  var rows=j.result||[],water=0,urine=0;
   rows.forEach(function(x){var m=x.detail.match(/喝水(\d+)cc/);if(m)water+=+m[1];var u=x.detail.match(/尿量(\d+)cc/);if(u)urine+=+u[1];});
-  $('todayList').innerHTML='<b>📋 '+label+'紀錄（喝水共'+water+'cc・尿量共'+urine+'cc）</b><br>'+(rows.length?rows.map(function(x){return x.time+' '+x.detail;}).join('<br>'):'還沒有紀錄');
- }).catch(function(){$('todayList').textContent='紀錄載入失敗';});
+  $('todayList').innerHTML='<b>📋 '+label+'紀錄（喝水共'+water+'cc・尿量共'+urine+'cc）</b><br>'+(rows.length?rows.map(function(x){return x.time+' '+x.detail}).join('<br>'):'還沒有紀錄');
+ }).catch(function(){$('todayList').textContent='紀錄載入失敗'});
 }
-var start=new Date(2027,0,1);
+var start=new Date(2027,0,1),today=new Date();
 for(var i=0;i<7;i++){(function(i){
  var d=new Date(start);d.setDate(d.getDate()+i);
  var ymd=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- var b=document.createElement('button');
+ var b=document.createElement('button');b.className='day';
  b.textContent='第'+(i+1)+'天\n'+(d.getMonth()+1)+'/'+d.getDate();
- b.style.cssText='padding:10px 2px;border-radius:14px;border:3px solid #4A3428;background:#fff;font-size:15px;white-space:pre-line';
  b.onclick=function(){
-   Array.prototype.forEach.call($('dayBtns').children,function(x){x.style.background='#fff';});
-   b.style.background='#BDEBD6';
-   loadDay(ymd,'第'+(i+1)+'天 '+(d.getMonth()+1)+'/'+d.getDate());
+  document.querySelectorAll('.day').forEach(function(x){x.style.background='#fff'});
+  b.style.background='#BDEBD6';
+  loadDay(ymd,'第'+(i+1)+'天 '+(d.getMonth()+1)+'/'+d.getDate());
  };
  $('dayBtns').appendChild(b);
- if(i===0)b.click();
+ var diff=Math.floor((new Date(today.getFullYear(),today.getMonth(),today.getDate())-start)/86400000);
+ if(i===Math.min(6,Math.max(0,diff)))b.click();
 })(i);}
 </script></body></html>
