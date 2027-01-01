@@ -7,8 +7,8 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 #msg{text-align:center;font-size:20px;margin:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 </style></head><body>
 <div class="card"><h1>🏥 爺爺住院紀錄</h1>
-<input id="pw" type="hidden"><label>🌡️ 體溫<input id="temp" inputmode="decimal" placeholder="38.4"></label>
-<label>❤️ 血壓 高/低<input id="bp" placeholder="120/70"></label>
+<input id="pw" type="hidden"><label>🌡️ 體溫（可手打）<input id="temp" inputmode="decimal" placeholder="38.4"></label><label>📷 體溫照片<input id="tempPhoto" type="file" accept="image/*"></label>
+<label>❤️ 血壓 高/低（可手打）<input id="bp" placeholder="120/70"></label><label>📷 血壓心跳照片<input id="bpPhoto" type="file" accept="image/*"></label>
 <div class="row"><label>💧 喝水 cc<input id="water" inputmode="numeric"></label>
 <label>🚽 尿量 cc<input id="urine" inputmode="numeric"></label></div>
 <label>💩 便便<select id="bowel"><option value="">—</option><option>有</option><option>沒有</option><option>軟</option><option>拉肚子</option></select></label>
@@ -29,7 +29,7 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 19:30 尿量約40cc（塑膠杯1/4）<br>
 20:06 體溫38.2
 </div><div id="msg"></div>
-<p style="text-align:center">版本 20270101-2036</p></div>
+<p style="text-align:center">版本 20270101-2040</p></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
 function $(i){return document.getElementById(i)}
@@ -43,9 +43,14 @@ $('send').onclick=function(){
  if($('bowel').value)parts.push('便便'+$('bowel').value);
  if($('meal').value||$('bw').value||$('aw').value){var bw=+$('bw').value||0,aw=+$('aw').value||0;parts.push(($('meal').value||'用餐')+'前'+bw+'g後'+aw+'g吃下'+Math.max(0,bw-aw)+'g');}
  if($('snack').value)parts.push('點心'+$('snack').value);
- if(!parts.length){$('msg').textContent='請先填一項';return;}
+ if(!parts.length&&!$('bpPhoto').files[0]&&!$('tempPhoto').files[0]){$('msg').textContent='請先填一項或選照片';return;}
  payload.detail=parts.join('・');
+ var pf=$('bpPhoto').files[0]||$('tempPhoto').files[0];
+ if(pf){var rd=new FileReader();rd.onload=function(){payload.photo={dataUrl:rd.result};doSend(payload);};rd.readAsDataURL(pf);return;}
+ doSend(payload);
  
+};
+function doSend(payload){
  $('msg').textContent='送出中…';
  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',payload]})})
  .then(function(r){return r.json()}).then(function(j){
