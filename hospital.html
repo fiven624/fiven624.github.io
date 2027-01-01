@@ -17,8 +17,19 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 <div class="row"><label>⚖️ 用餐前 g<input id="bw" inputmode="numeric"></label>
 <label>⚖️ 用餐後 g<input id="aw" inputmode="numeric"></label></div>
 <label>🍪 點心<input id="snack" placeholder="吃了什麼"></label>
-<button id="send">送出住院紀錄</button><div id="msg"></div>
-<p style="text-align:center">版本 20270101-1827</p></div>
+<button id="send">送出住院紀錄</button>
+<button id="backfill" style="background:#BDEBD6;margin-top:12px">📥 補登今天時間點紀錄</button>
+<div id="list" style="font-size:18px;line-height:1.7;margin-top:12px">
+13:32 血壓141/81 心跳70 體溫37.1<br>
+13:33 喝茶（飲冰室茶集）<br>
+14:08 上廁所（影片）<br>
+17:14 血壓142/92 心跳75<br>
+17:16 尿量約40cc（塑膠杯1/4，滿杯160）<br>
+18:48 尿量約80cc（塑膠杯1/2）<br>
+19:30 尿量約40cc（塑膠杯1/4）<br>
+20:06 體溫38.2
+</div><div id="msg"></div>
+<p style="text-align:center">版本 20270101-2028</p></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
 function $(i){return document.getElementById(i)}
@@ -41,5 +52,28 @@ $('send').onclick=function(){
    $('msg').textContent=j.ok?('✅ 已記錄 '+new Date().toLocaleTimeString()+' '+payload.detail):('❌ '+(j.error||'失敗'));
    if(j.ok)['temp','bp','water','urine','bw','aw','snack'].forEach(function(i){$(i).value=''});
  }).catch(function(){$('msg').textContent='❌ 連不上資料，請再試一次';});
+};
+
+$('backfill').onclick=function(){
+ var rows=[
+  {at:'2027-01-01T13:32:00+08:00',systolic:141,diastolic:81,pulse:70,temperature:37.1,detail:'血壓141/81・心跳70・體溫37.1'},
+  {at:'2027-01-01T13:33:00+08:00',detail:'點心飲冰室茶集'},
+  {at:'2027-01-01T14:08:00+08:00',detail:'便便上廁所（影片）'},
+  {at:'2027-01-01T17:14:00+08:00',systolic:142,diastolic:92,pulse:75,detail:'血壓142/92・心跳75'},
+  {at:'2027-01-01T17:16:00+08:00',detail:'尿量40cc'},
+  {at:'2027-01-01T18:48:00+08:00',detail:'尿量80cc'},
+  {at:'2027-01-01T19:30:00+08:00',detail:'尿量40cc'},
+  {at:'2027-01-01T20:06:00+08:00',temperature:38.2,detail:'體溫38.2'}
+ ];
+ localStorage.setItem('familyToken',$('pw').value);
+ $('msg').textContent='補登中…';
+ var chain=Promise.resolve(),ok=0;
+ rows.forEach(function(r){chain=chain.then(function(){
+   var payload={person:'爺爺',category:'住院',at:r.at,detail:r.detail,systolic:r.systolic,diastolic:r.diastolic,pulse:r.pulse,temperature:r.temperature};
+   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:[$('pw').value,payload]})})
+   .then(function(x){return x.json()}).then(function(j){if(j.ok)ok++;});
+ });});
+ chain.then(function(){$('msg').textContent='✅ 補登完成 '+ok+'/'+rows.length+' 筆';})
+ .catch(function(){$('msg').textContent='❌ 補登失敗，已完成 '+ok+' 筆';});
 };
 </script></body></html>
