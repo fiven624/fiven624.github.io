@@ -20,6 +20,7 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 <button id="send">送出住院紀錄</button>
 <button id="backfill" style="background:#BDEBD6;margin-top:12px">📥 補登今天時間點紀錄</button>
 <div id="list" style="font-size:18px;line-height:1.7;margin-top:12px">
+13:30 喝水約80cc（塑膠杯1/2）<br>
 13:32 血壓141/81 心跳70 體溫37.1<br>
 13:33 喝水500cc（飲冰室茶集）<br>
 14:08 尿尿（影片，斷續，量無法估）<br>
@@ -56,6 +57,7 @@ $('send').onclick=function(){
 
 $('backfill').onclick=function(){
  var rows=[
+  {at:'2027-01-01T13:30:00+08:00',detail:'喝水80cc'},
   {at:'2027-01-01T13:32:00+08:00',systolic:141,diastolic:81,pulse:70,temperature:37.1,detail:'血壓141/81・心跳70・體溫37.1'},
   {at:'2027-01-01T13:33:00+08:00',detail:'喝水500cc・飲冰室茶集'},
   {at:'2027-01-01T14:08:00+08:00',detail:'尿量無法估・斷續排尿（影片）'},
