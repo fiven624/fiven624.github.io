@@ -18,7 +18,7 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 <label>🍪 點心<input id="snack" placeholder="吃了什麼"></label>
 <button id="send">送出住院紀錄</button>
 <div id="todayList" style="font-size:18px;line-height:1.7;margin-top:12px">載入今天紀錄…</div><div id="list" style="font-size:18px;line-height:1.7;margin-top:12px">✅ 今天補登完成</div><div id="msg"></div>
-<p style="text-align:center">版本 20270101-2158</p></div>
+<p style="text-align:center">版本 20270101-2204</p></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
 function $(i){return document.getElementById(i)}
@@ -48,29 +48,6 @@ function doSend(payload){
  }).catch(function(){$('msg').textContent='❌ 連不上資料，請再試一次';});
 };
 
-$('backfill').onclick=function(){
- var rows=[
-  {at:'2027-01-01T13:30:00+08:00',detail:'喝水80cc'},
-  {at:'2027-01-01T13:32:00+08:00',systolic:141,diastolic:81,pulse:70,temperature:37.1,detail:'血壓141/81・心跳70・體溫37.1'},
-  {at:'2027-01-01T13:33:00+08:00',detail:'喝水500cc・飲冰室茶集'},
-  {at:'2027-01-01T14:08:00+08:00',detail:'尿量無法估・斷續排尿（影片）'},
-  {at:'2027-01-01T17:14:00+08:00',systolic:142,diastolic:92,pulse:75,detail:'血壓142/92・心跳75'},
-  {at:'2027-01-01T17:16:00+08:00',detail:'尿量40cc'},
-  {at:'2027-01-01T18:48:00+08:00',detail:'尿量80cc'},
-  {at:'2027-01-01T19:30:00+08:00',detail:'尿量40cc'},
-  {at:'2027-01-01T20:06:00+08:00',temperature:38.2,detail:'體溫38.2'}
- ];
- 
- $('msg').textContent='補登中…';
- var chain=Promise.resolve(),ok=0;
- rows.forEach(function(r){chain=chain.then(function(){
-   var payload={person:'爺爺',category:'住院',at:r.at,detail:r.detail,systolic:r.systolic,diastolic:r.diastolic,pulse:r.pulse,temperature:r.temperature};
-   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',payload]})})
-   .then(function(x){return x.json()}).then(function(j){if(j.ok)ok++;});
- });});
- chain.then(function(){$('msg').textContent='✅ 補登完成 '+ok+'/'+rows.length+' 筆';})
- .catch(function(){$('msg').textContent='❌ 補登失敗，已完成 '+ok+' 筆';});
-};
 
 fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'getHospitalToday',args:[]})})
 .then(function(r){return r.json()}).then(function(j){
