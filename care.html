@@ -1063,7 +1063,7 @@
         applyFeatures();renderReminders();renderSchedules();renderToday();renderWeek();}}catch(x){}
     run('getBootstrap',[state.caregiverToken||state.familyToken],function(res){
       try{localStorage.setItem('bootstrapCache',JSON.stringify(res));}catch(x){}
-      state.schedules=res.schedules;state.todayRecords=res.todayRecords;state.hospital=res.hospital||JSON.parse(localStorage.getItem('hospitalLocal')||'null');state.hospitalArchive=res.hospitalArchive||[];renderHospital();
+      state.schedules=res.schedules;state.todayRecords=res.todayRecords;state.hospital=res.hospital||{person:'爺爺',start:'2027-01-01'};state.hospitalArchive=res.hospitalArchive||[];renderHospital();
       state.role=res.role||'';state.today=res.today||'';state.features=res.features||{};
       state.reminders=res.reminders||[];state.week=res.week||{};state.postcards=res.postcards||[];
       $('today-label').textContent=res.todayLabel
@@ -2528,5 +2528,5 @@
     }
   });
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1806</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1814</div></body>
 </html>
