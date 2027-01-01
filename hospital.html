@@ -7,8 +7,8 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 #msg{text-align:center;font-size:20px;margin:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 </style></head><body>
 <div class="card"><h1>🏥 爺爺住院紀錄</h1>
-<input id="pw" type="hidden"><label>🌡️ 體溫（可手打）<input id="temp" inputmode="decimal" placeholder="38.4"></label><label>📷 體溫照片<input id="tempPhoto" type="file" accept="image/*"></label>
-<label>❤️ 血壓 高/低（可手打）<input id="bp" placeholder="120/70"></label><label>📷 血壓心跳照片<input id="bpPhoto" type="file" accept="image/*"></label>
+<input id="pw" type="hidden"><label>🌡️ 體溫（手打）<input id="temp" inputmode="decimal" placeholder="38.4"></label>
+<label>📷 血壓心跳照片<input id="bpPhoto" type="file" accept="image/*"></label><input id="bp" type="hidden">
 <div class="row"><label>💧 喝水 cc<input id="water" inputmode="numeric"></label>
 <label>🚽 尿量 cc<input id="urine" inputmode="numeric"></label></div>
 <label>💩 便便<select id="bowel"><option value="">—</option><option>有</option><option>沒有</option><option>軟</option><option>拉肚子</option></select></label>
@@ -18,7 +18,7 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 <label>🍪 點心<input id="snack" placeholder="吃了什麼"></label>
 <button id="send">送出住院紀錄</button>
 <div id="list" style="font-size:18px;line-height:1.7;margin-top:12px">✅ 今天補登完成</div><div id="msg"></div>
-<p style="text-align:center">版本 20270101-2043</p></div>
+<p style="text-align:center">版本 20270101-2108</p></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
 function $(i){return document.getElementById(i)}
@@ -32,9 +32,9 @@ $('send').onclick=function(){
  if($('bowel').value)parts.push('便便'+$('bowel').value);
  if($('meal').value||$('bw').value||$('aw').value){var bw=+$('bw').value||0,aw=+$('aw').value||0;parts.push(($('meal').value||'用餐')+'前'+bw+'g後'+aw+'g吃下'+Math.max(0,bw-aw)+'g');}
  if($('snack').value)parts.push('點心'+$('snack').value);
- if(!parts.length&&!$('bpPhoto').files[0]&&!$('tempPhoto').files[0]){$('msg').textContent='請先填一項或選照片';return;}
+ if(!parts.length&&!$('bpPhoto').files[0]&&!{files:[]}.files[0]){$('msg').textContent='請先填一項或選照片';return;}
  payload.detail=parts.join('・');
- var pf=$('bpPhoto').files[0]||$('tempPhoto').files[0];
+ var pf=$('bpPhoto').files[0]||{files:[]}.files[0];
  if(pf){var rd=new FileReader();rd.onload=function(){payload.photo={dataUrl:rd.result};doSend(payload);};rd.readAsDataURL(pf);return;}
  doSend(payload);
  
