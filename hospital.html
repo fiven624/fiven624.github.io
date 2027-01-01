@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270101-2220</footer>
+<footer>版本 20270102-0054</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -38,7 +38,7 @@ footer{text-align:center;margin-top:14px}
 var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
 function $(i){return document.getElementById(i)}
 var CATS=[
- {icon:'🌡️',name:'體溫',fields:[['temp','體溫','decimal','38.4']],make:function(v){return{temperature:+v.temp,detail:'體溫'+v.temp}}},
+ {icon:'🌡️',name:'體溫',fields:[['temp','體溫','decimal','38.4']],make:function(v){return{temperature:+v.temp||undefined,detail:v.temp?('體溫'+v.temp):'體溫照片'}}},
  {icon:'❤️',name:'血壓心跳',fields:[['bp','血壓 高/低（可空白用照片）','text','116/66'],['pulse','心跳','numeric','71']],make:function(v){var p=(v.bp||'').split('/');return{systolic:+p[0]||undefined,diastolic:+p[1]||undefined,pulse:+v.pulse||undefined,detail:v.bp?('血壓'+v.bp+'・心跳'+v.pulse):'血壓心跳照片'}}},
  {icon:'💧',name:'喝水',fields:[['water','喝水 cc','numeric','160'],['note','喝什麼（可空白）','text','木瓜牛奶']],make:function(v){return{detail:'喝水'+v.water+'cc'+(v.note?'・'+v.note:'')}}},
  {icon:'🚽',name:'尿量',fields:[['urine','尿量 cc','numeric','50']],make:function(v){return{detail:'尿量'+v.urine+'cc'}}},
