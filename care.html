@@ -2500,7 +2500,7 @@
   document.addEventListener('click',function(e){
     if(e.target.id==='hospital-btn'){
       if(state.hospital){run('setHospitalMode',[state.familyToken,null],function(){bootstrap();},function(x){showMsg(x.message,'err');});}
-      else{run('setHospitalMode',[state.familyToken,{person:'爺爺'}],function(){bootstrap();},function(){state.hospital={person:'爺爺',start:state.today};try{localStorage.setItem('hospitalLocal',JSON.stringify(state.hospital));}catch(e){}renderHospital();showMsg('住院模式已開啟','ok');});}
+      else{run('setHospitalMode',[state.familyToken,{person:'爺爺'}],function(){bootstrap();},function(){state.hospital={person:'爺爺',start:state.today};try{localStorage.setItem('hospitalLocal',JSON.stringify(state.hospital));}catch(e){}state.person='爺爺';renderHospital();showMsg('住院模式已開啟，請回首頁點爺爺','ok');});}
     }
     if(e.target.id==='hospital-submit'){
       var parts=[],payload={person:(state.hospital||{}).person||'爺爺',category:'住院'};
@@ -2520,5 +2520,5 @@
     }
   });
 </script>
-<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1649</div></body>
+<div style="text-align:center;font-size:12px;opacity:.5;padding:8px">版本 20270101-1704</div></body>
 </html>
