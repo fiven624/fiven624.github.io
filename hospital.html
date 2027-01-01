@@ -17,8 +17,8 @@ button{font-size:24px;width:100%;padding:14px;border-radius:18px;border:3px soli
 <label>⚖️ 用餐後 g<input id="aw" inputmode="numeric"></label></div>
 <label>🍪 點心<input id="snack" placeholder="吃了什麼"></label>
 <button id="send">送出住院紀錄</button>
-<div id="list" style="font-size:18px;line-height:1.7;margin-top:12px">✅ 今天補登完成</div><div id="msg"></div>
-<p style="text-align:center">版本 20270101-2110</p></div>
+<div id="todayList" style="font-size:18px;line-height:1.7;margin-top:12px">載入今天紀錄…</div><div id="list" style="font-size:18px;line-height:1.7;margin-top:12px">✅ 今天補登完成</div><div id="msg"></div>
+<p style="text-align:center">版本 20270101-2129</p></div>
 <script>
 var API='https://script.google.com/macros/s/AKfycbxgY_aT8P-bRgjvCSxsKgrW1yYmgZQjFkQatjxLVbfunR5nshKzEzU-0Bi5k2AtgOsjag/exec';
 function $(i){return document.getElementById(i)}
@@ -71,4 +71,11 @@ $('backfill').onclick=function(){
  chain.then(function(){$('msg').textContent='✅ 補登完成 '+ok+'/'+rows.length+' 筆';})
  .catch(function(){$('msg').textContent='❌ 補登失敗，已完成 '+ok+' 筆';});
 };
+
+fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'getHospitalToday',args:[]})})
+.then(function(r){return r.json()}).then(function(j){
+ var rows=j.result||[];var water=0,urine=0;
+ rows.forEach(function(x){var m=x.detail.match(/喝水(\d+)cc/);if(m)water+=+m[1];var u=x.detail.match(/尿量(\d+)cc/);if(u)urine+=+u[1];});
+ $('todayList').innerHTML='<b>📋 今天所有紀錄（喝水共'+water+'cc・尿量共'+urine+'cc）</b><br>'+rows.map(function(x){return x.time+' '+x.detail;}).join('<br>');
+}).catch(function(){$('todayList').textContent='紀錄載入失敗';});
 </script></body></html>
