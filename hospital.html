@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-0056</footer>
+<footer>版本 20270102-0124</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -51,8 +51,9 @@ CATS.forEach(function(c){
  var b=document.createElement('button');b.className='cat';b.textContent=c.icon+' '+c.name;
  b.onclick=function(){
   cur=c;$('mtitle').textContent=c.icon+' '+c.name;$('mtime').value='';$('mphoto').value='';
-  $('mfields').innerHTML=((c.name==='喝水'||c.name==='尿量')?'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0">'+[40,80,160,500].map(function(n){return '<button type="button" class="quick" data-n="'+n+'" style="padding:12px 2px;border:3px solid #4A3428;border-radius:14px;background:#D6EEFA;font-size:19px;font-weight:700">'+n+'cc</button>'}).join('')+'</div>':'')+c.fields.map(function(f){return '<label>'+f[1]+'<input id="f_'+f[0]+'" inputmode="'+f[2]+'" placeholder="'+f[3]+'"></label>'}).join('');
+  $('mfields').innerHTML=((c.name==='用餐')?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">'+['早餐','午餐','晚餐'].map(function(n){return '<button type="button" class="mealb" data-n="'+n+'" style="padding:14px 2px;border:3px solid #4A3428;border-radius:14px;background:#fff;font-size:21px;font-weight:700">'+n+'</button>'}).join('')+'</div>':'')+((c.name==='喝水'||c.name==='尿量')?'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0">'+[40,80,160,500].map(function(n){return '<button type="button" class="quick" data-n="'+n+'" style="padding:12px 2px;border:3px solid #4A3428;border-radius:14px;background:#D6EEFA;font-size:19px;font-weight:700">'+n+'cc</button>'}).join('')+'</div>':'')+c.fields.map(function(f){return '<label>'+f[1]+'<input id="f_'+f[0]+'" inputmode="'+f[2]+'" placeholder="'+f[3]+'"></label>'}).join('');
   $('modal').style.display='flex';
+  document.querySelectorAll('.mealb').forEach(function(q){q.onclick=function(){document.querySelectorAll('.mealb').forEach(function(x){x.style.background='#fff'});q.style.background='#BDEBD6';$('f_meal').value=q.dataset.n;};});
   document.querySelectorAll('.quick').forEach(function(q){q.onclick=function(){var inp=document.querySelector('#mfields input');if(inp)inp.value=q.dataset.n;};});
  };
  $('cats').appendChild(b);
