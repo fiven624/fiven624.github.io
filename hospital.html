@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-1330</footer>
+<footer>版本 20270102-1347</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -126,9 +126,9 @@ function loadDay(day,label){var ch=$('charts');if(ch)ch.style.display='none';
  $('todayList').textContent='載入'+label+'紀錄…';
  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'getHospitalToday',args:[day]})})
  .then(function(r){return r.json()}).then(function(j){
-  var rows=j.result||[],water=0,urine=0;
+  var rows=(j.result||[]).filter(function(x){return x.detail.indexOf('待判讀')===-1||!(j.result||[]).some(function(y){return y.time===x.time&&y.detail===x.detail.replace('・待判讀','')})});var water=0,urine=0;
   rows.forEach(function(x){var m=x.detail.match(/喝水(\d+)cc/);if(m)water+=+m[1];var u=x.detail.match(/尿量(\d+)cc/);if(u)urine+=+u[1];});
-  $('todayList').innerHTML='<b>📋 '+label+'紀錄（喝水共'+water+'cc・尿量共'+urine+'cc）</b><br>'+(rows.length?rows.map(function(x){var hot=/體溫(38|39|40)/.test(x.detail);var bp=x.detail.match(/血壓(\d+)\/(\d+)/);if(bp&&(+bp[1]>=140||+bp[2]>=90))hot=true;return '<span class="rec" data-t="'+x.time+'" data-d="'+x.detail.replace(/"/g,'')+'" style="display:block;padding:4px 6px;border-radius:10px;'+(hot?'color:#d32f2f;font-weight:800':'')+'">'+x.time+' '+x.detail+'</span>'}).join('<br>'):'還沒有紀錄');
+  $('todayList').innerHTML='<b>📋 '+label+'紀錄（喝水共'+water+'cc・尿量共'+urine+'cc）</b><br>'+(rows.length?rows.map(function(x){var hot=/體溫(38|39|40)/.test(x.detail);var bp=x.detail.match(/血壓(\d+)\/(\d+)/);if(bp&&(+bp[1]>=140||+bp[2]>=90))hot=true;return '<span class="rec" data-t="'+x.time+'" data-d="'+x.detail.replace(/"/g,'')+'" style="display:block;padding:7px 6px;border-radius:10px;border-bottom:1px solid #f3d9e2;line-height:1.45;'+(hot?'color:#d32f2f;font-weight:800':'')+'">'+x.time+' '+x.detail+'</span>'}).join('<br>'):'還沒有紀錄');
  document.querySelectorAll('.rec').forEach(function(el){el.onclick=function(){el.style.background='#FFF6E5';el.style.border='2px solid #F7A8BC';var nd=prompt('修改這筆紀錄',el.dataset.d);if(nd&&nd!==el.dataset.d){fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'deleteHospitalByDetail',args:[el.dataset.d]})}).then(function(){var parts=el.dataset.t.split(':');var d=new Date(day+'T'+el.dataset.t+':00+08:00');return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',{person:'爺爺',category:'住院',detail:nd,at:d.toISOString()}]})});}).then(function(){loadDay(day,label)});}};});
  var temps=rows.map(function(x){var m=x.detail.match(/體溫(3\d\.\d)/);return m?+m[1]:0});
   var alerts=[];
