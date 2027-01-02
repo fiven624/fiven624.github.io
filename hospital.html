@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-1206</footer>
+<footer>版本 20270102-1244</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -107,8 +107,8 @@ $('msend').onclick=function(){
   }).catch(function(){$('msg').textContent='❌ 連不上資料，請再試一次'});
  }
  var pf=$('mphoto').files[0],pf2=$('mphoto2').files[0];
- if(pf&&pf2){var urls=[];var done=0;[pf,pf2].forEach(function(f,i){var rd=new FileReader();rd.onload=function(){urls[i]=rd.result;if(++done===2){var imgs=[];var loaded=0;urls.forEach(function(u,j){var im=new Image();im.onload=function(){imgs[j]=im;if(++loaded===2){var cv=document.createElement('canvas');var w=800;cv.width=w*2;cv.height=Math.max(imgs[0].height/imgs[0].width,imgs[1].height/imgs[1].width)*w;var ctx=cv.getContext('2d');imgs.forEach(function(im2,k){ctx.drawImage(im2,k*w,0,w,im2.height/im2.width*w)});payload.photo={dataUrl:cv.toDataURL('image/jpeg',0.85)};send();}};im.src=u;});}};rd.readAsDataURL(f);});}
- else if(pf||pf2){var rd=new FileReader();rd.onload=function(){payload.photo={dataUrl:rd.result};send()};rd.readAsDataURL(pf||pf2);}
+ if(pf&&pf2){var urls=[];var done=0;[pf,pf2].forEach(function(f,i){var rd=new FileReader();rd.onload=function(){urls[i]=rd.result;if(++done===2){var imgs=[];var loaded=0;urls.forEach(function(u,j){var im=new Image();im.onload=function(){imgs[j]=im;if(++loaded===2){var cv=document.createElement('canvas');var w=650;cv.width=w*2;cv.height=Math.max(imgs[0].height/imgs[0].width,imgs[1].height/imgs[1].width)*w;var ctx=cv.getContext('2d');imgs.forEach(function(im2,k){ctx.drawImage(im2,k*w,0,w,im2.height/im2.width*w)});payload.photo={dataUrl:cv.toDataURL('image/jpeg',0.85)};send();}};im.src=u;});}};rd.readAsDataURL(f);});}
+ else if(pf||pf2){var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var w=Math.min(900,im.width);var cv=document.createElement('canvas');cv.width=w;cv.height=im.height/im.width*w;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);payload.photo={dataUrl:cv.toDataURL('image/jpeg',0.8)};send();};im.src=rd.result;};rd.readAsDataURL(pf||pf2);}
  else send();
 };
 function loadDay(day,label){var ch=$('charts');if(ch)ch.style.display='none';
