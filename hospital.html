@@ -24,12 +24,12 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-0807</footer>
+<footer>版本 20270102-1006</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
 <label>🕐 時間（空白=現在）<input id="mtime" type="time"></label>
-<label>📷 拍照／上傳照片<input id="mphoto" type="file" accept="image/*"></label>
+<label id="mphotolab">📷 拍照／上傳照片<input id="mphoto" type="file" accept="image/*"></label><label id="mphoto2lab" style="display:none">📷 用餐後照片<input id="mphoto2" type="file" accept="image/*"></label>
 <div id="mfields"></div>
 <button class="send" id="msend">送出</button>
 <button class="close" id="mclose">取消</button>
@@ -84,7 +84,7 @@ function showCharts(){
 CATS.forEach(function(c){
  var b=document.createElement('button');b.className='cat';b.textContent=c.icon+' '+c.name;
  b.onclick=function(){
-  cur=c;$('mtitle').textContent=c.icon+' '+c.name;$('mtime').value='';$('mphoto').value='';
+  cur=c;$('mtitle').textContent=c.icon+' '+c.name;$('mtime').value='';$('mphoto').value='';$('mphoto2').value='';$('mphotolab').firstChild.textContent=(c.name==='用餐'?'📷 用餐前照片':'📷 拍照／上傳照片');$('mphoto2lab').style.display=(c.name==='用餐'?'block':'none');
   $('mfields').innerHTML=((c.name==='用餐')?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">'+['早餐','午餐','晚餐'].map(function(n){return '<button type="button" class="mealb" data-n="'+n+'" style="padding:14px 2px;border:3px solid #4A3428;border-radius:14px;background:#fff;font-size:21px;font-weight:700">'+n+'</button>'}).join('')+'</div>':'')+((c.name==='喝水'||c.name==='尿量')?'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0">'+[40,80,160,500].map(function(n){return '<button type="button" class="quick" data-n="'+n+'" style="padding:12px 2px;border:3px solid #4A3428;border-radius:14px;background:#D6EEFA;font-size:19px;font-weight:700">'+n+'cc</button>'}).join('')+'</div>':'')+c.fields.map(function(f){return '<label>'+f[1]+'<input id="f_'+f[0]+'" inputmode="'+f[2]+'" placeholder="'+f[3]+'"></label>'}).join('');
   $('modal').style.display='flex';
   document.querySelectorAll('.mealb').forEach(function(q){q.onclick=function(){document.querySelectorAll('.mealb').forEach(function(x){x.style.background='#fff'});q.style.background='#BDEBD6';$('f_meal').value=q.dataset.n;};});
@@ -106,8 +106,9 @@ $('msend').onclick=function(){
    if(j.ok){$('modal').style.display='none';document.querySelectorAll('.day').forEach(function(x){if(x.style.background)x.click()});}
   }).catch(function(){$('msg').textContent='❌ 連不上資料，請再試一次'});
  }
- var pf=$('mphoto').files[0];
- if(pf){var rd=new FileReader();rd.onload=function(){payload.photo={dataUrl:rd.result};send()};rd.readAsDataURL(pf);}
+ var pf=$('mphoto').files[0],pf2=$('mphoto2').files[0];
+ if(pf&&pf2){var urls=[];var done=0;[pf,pf2].forEach(function(f,i){var rd=new FileReader();rd.onload=function(){urls[i]=rd.result;if(++done===2){var imgs=[];var loaded=0;urls.forEach(function(u,j){var im=new Image();im.onload=function(){imgs[j]=im;if(++loaded===2){var cv=document.createElement('canvas');var w=800;cv.width=w*2;cv.height=Math.max(imgs[0].height/imgs[0].width,imgs[1].height/imgs[1].width)*w;var ctx=cv.getContext('2d');imgs.forEach(function(im2,k){ctx.drawImage(im2,k*w,0,w,im2.height/im2.width*w)});payload.photo={dataUrl:cv.toDataURL('image/jpeg',0.85)};send();}};im.src=u;});}};rd.readAsDataURL(f);});}
+ else if(pf||pf2){var rd=new FileReader();rd.onload=function(){payload.photo={dataUrl:rd.result};send()};rd.readAsDataURL(pf||pf2);}
  else send();
 };
 function loadDay(day,label){var ch=$('charts');if(ch)ch.style.display='none';
