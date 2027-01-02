@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-0804</footer>
+<footer>版本 20270102-0807</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -137,9 +137,9 @@ function loadDay(day,label){var ch=$('charts');if(ch)ch.style.display='none';
   var card=document.createElement('div');card.className='conclcard';
   card.style.cssText='background:#FFF6E5;border:3px solid #F7A8BC;border-radius:16px;padding:12px;margin:8px 0;font-size:19px;line-height:1.6';
   card.textContent=conclText;
-  var headEl=listEl.querySelector('h3');
+  var headEl=listEl.querySelector('b');
   if(headEl)headEl.after(card);
-  var head=$('todayList').querySelector('h3');
+  var head=$('todayList').querySelector('b');
   if(head&&!head.querySelector('.sumicon')){
     var ic=document.createElement('button');ic.className='sumicon';ic.textContent='🌙';
     ic.style.cssText='font-size:26px;border:none;background:none;cursor:pointer';
