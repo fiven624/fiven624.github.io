@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-1251</footer>
+<footer>版本 20270102-1258</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -98,7 +98,7 @@ $('msend').onclick=function(){
  var v={};cur.fields.forEach(function(f){v[f[0]]=$('f_'+f[0]).value.trim()});
  var payload=Object.assign({person:'爺爺',category:'住院'},cur.make(v));
  if($('mtime').value){var d=new Date(),t=$('mtime').value.split(':');d.setHours(+t[0],+t[1],0,0);payload.at=d.toISOString();}
- $('msg').textContent='⏳ 上傳中，請等一下…';var sb=$('msend');sb.disabled=true;sb.textContent='⏳ 上傳中…';sb.style.opacity='.6';
+ $('modal').style.display='none';$('msg').innerHTML='<span style="font-size:26px;font-weight:800;background:#FCE8A6;padding:10px 16px;border-radius:16px;display:inline-block">⏳ 上傳中，請等一下…</span>';var sb=$('msend');sb.disabled=true;sb.textContent='⏳ 上傳中…';
  function send(){
   fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',payload]})})
   .then(function(r){return r.json()}).then(function(j){
