@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-1347</footer>
+<footer>版本 20270102-1348</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -84,7 +84,7 @@ function showCharts(){
 CATS.forEach(function(c){
  var b=document.createElement('button');b.className='cat';b.textContent=c.icon+' '+c.name;
  b.onclick=function(){
-  cur=c;$('mtitle').textContent=c.icon+' '+c.name;$('mtime').value='';$('mphoto').value='';$('mphoto2').value='';$('mphotolab').firstChild.textContent=(c.name==='用餐'?'📷 用餐前照片':'📷 拍照／上傳照片');$('mphoto2lab').style.display=(c.name==='用餐'?'block':'none');
+  cur=c;var _sb=$('msend');_sb.disabled=false;_sb.textContent='送出';_sb.style.opacity='1';$('mtitle').textContent=c.icon+' '+c.name;$('mtime').value='';$('mphoto').value='';$('mphoto2').value='';$('mphotolab').firstChild.textContent=(c.name==='用餐'?'📷 用餐前照片':'📷 拍照／上傳照片');$('mphoto2lab').style.display=(c.name==='用餐'?'block':'none');
   $('mfields').innerHTML=((c.name==='用餐')?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0">'+['早餐','午餐','晚餐'].map(function(n){return '<button type="button" class="mealb" data-n="'+n+'" style="padding:14px 2px;border:3px solid #4A3428;border-radius:14px;background:#fff;font-size:21px;font-weight:700">'+n+'</button>'}).join('')+'</div>':'')+((c.name==='喝水'||c.name==='尿量')?'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0">'+[40,80,160,500].map(function(n){return '<button type="button" class="quick" data-n="'+n+'" style="padding:12px 2px;border:3px solid #4A3428;border-radius:14px;background:#D6EEFA;font-size:19px;font-weight:700">'+n+'cc</button>'}).join('')+'</div>':'')+c.fields.map(function(f){return '<label>'+f[1]+'<input id="f_'+f[0]+'" inputmode="'+f[2]+'" placeholder="'+f[3]+'"></label>'}).join('');
   $('modal').style.display='flex';
   document.querySelectorAll('.mealb').forEach(function(q){q.onclick=function(){document.querySelectorAll('.mealb').forEach(function(x){x.style.background='#fff'});q.style.background='#BDEBD6';$('f_meal').value=q.dataset.n;};});
