@@ -24,7 +24,7 @@ footer{text-align:center;margin-top:14px}
 <div id="msg"></div><div id="charts" style="display:none;margin-top:14px"></div>
 <div id="dayBtns"></div>
 <div id="todayList">載入紀錄…</div>
-<footer>版本 20270102-1322</footer>
+<footer>版本 20270102-1324</footer>
 </main>
 <div id="modal"><div class="box">
 <h2 id="mtitle"></h2>
@@ -99,12 +99,23 @@ $('msend').onclick=function(){
  var payload=Object.assign({person:'爺爺',category:'住院'},cur.make(v));
  if($('mtime').value){var d=new Date(),t=$('mtime').value.split(':');d.setHours(+t[0],+t[1],0,0);payload.at=d.toISOString();}
  $('modal').style.display='none';$('msg').innerHTML='<span style="font-size:26px;font-weight:800;background:#FCE8A6;padding:10px 16px;border-radius:16px;display:inline-block">⏳ 上傳中，請等一下…</span>';var sb=$('msend');sb.disabled=true;sb.textContent='⏳ 上傳中…';
+ function post(fn,args){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})}).then(function(r){return r.json()});}
  function send(){
-  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'submitRecord',args:['',payload]})})
-  .then(function(r){return r.json()}).then(function(j){
-   sb.disabled=false;sb.textContent='送出';sb.style.opacity='1';$('msg').textContent=j.ok?('✅ 已記錄 '+payload.detail):('❌ '+(j.error||'失敗'));
-   if(j.ok){$('modal').style.display='none';document.querySelectorAll('.day').forEach(function(x){if(x.style.background)x.click()});}
-  }).catch(function(){sb.disabled=false;sb.textContent='送出';sb.style.opacity='1';$('msg').textContent='❌ 連不上資料，請再試一次'});
+  if(payload.photo){
+   var pending=Object.assign({},payload);delete pending.photo;pending.detail=payload.detail+'・待判讀';
+   post('submitRecord',['',pending]).then(function(j){
+    sb.disabled=false;sb.textContent='送出';$('msg').innerHTML='<span style="font-size:26px;font-weight:800;background:#BDEBD6;padding:10px 16px;border-radius:16px;display:inline-block">✅ 已記錄</span>';
+    document.querySelectorAll('.day').forEach(function(x){if(x.style.background)x.click()});
+    return post('submitRecord',['',payload]);
+   }).then(function(){return post('deleteHospitalByDetail',[pending.detail]);})
+   .then(function(){document.querySelectorAll('.day').forEach(function(x){if(x.style.background)x.click()});})
+   .catch(function(){$('msg').textContent='❌ 連不上資料，請再試一次'});
+  }else{
+   post('submitRecord',['',payload]).then(function(j){
+    sb.disabled=false;sb.textContent='送出';$('msg').textContent=j.ok?('✅ 已記錄 '+payload.detail):('❌ '+(j.error||'失敗'));
+    if(j.ok)document.querySelectorAll('.day').forEach(function(x){if(x.style.background)x.click()});
+   }).catch(function(){sb.disabled=false;sb.textContent='送出';$('msg').textContent='❌ 連不上資料，請再試一次'});
+  }
  }
  var pf=$('mphoto').files[0],pf2=$('mphoto2').files[0];
  if(pf&&pf2){var urls=[];var done=0;[pf,pf2].forEach(function(f,i){var rd=new FileReader();rd.onload=function(){urls[i]=rd.result;if(++done===2){var imgs=[];var loaded=0;urls.forEach(function(u,j){var im=new Image();im.onload=function(){imgs[j]=im;if(++loaded===2){var cv=document.createElement('canvas');var w=500;cv.width=w*2;cv.height=Math.max(imgs[0].height/imgs[0].width,imgs[1].height/imgs[1].width)*w;var ctx=cv.getContext('2d');imgs.forEach(function(im2,k){ctx.drawImage(im2,k*w,0,w,im2.height/im2.width*w)});payload.photo={dataUrl:cv.toDataURL('image/jpeg',0.85)};send();}};im.src=u;});}};rd.readAsDataURL(f);});}
